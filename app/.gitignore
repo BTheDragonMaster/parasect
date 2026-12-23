@@ -23,3 +23,6 @@ models/*
 # Reference database: ships inside the parasect package (see
 # routes/constants.py); the app no longer keeps its own copy
 src/server/parasect.db
+
+# Keep the deployment template under version control.
+!.env.example

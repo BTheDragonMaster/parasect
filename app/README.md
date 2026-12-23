@@ -180,14 +180,32 @@ Visit `https://localhost:3000/` in your browser to view the app.
 
 ## Run with Docker
 
-Run the following script to build and run the app in a Docker container:
+Run from `app/`. For a new checkout, copy `.env.example` to `.env`. Existing production
+deployments need no changes. Compose defaults to project `paras` on host port `4010`.
 
-```bash
-docker-compose up --build --force-recreate --remove-orphans -d
+To run dev alongside production on a server, use a separate checkout and set both
+values in the **dev checkout's** `app/.env` before starting it:
+
+```dotenv
+COMPOSE_PROJECT_NAME=paras-dev
+PARAS_HOST_PORT=4011
 ```
 
-The app will be available at `https://localhost:4010/`. Run it from `app/` as shown. The compose
-file's build context for `paras-server` is the repo root (`..`), not `app/`, so it can install
+The project name prefixes the containers, app images and network. Keep the default
+`./models` in each checkout or set distinct `PARAS_MODELS_DIR` paths because the
+model initializer writes to that directory. Shell variables override `.env`.
+
+For either deployment, check the project and published port, then start the stack:
+
+```bash
+docker compose config | grep -E '^name:|published:'
+docker compose up --build -d
+```
+
+Nginx serves HTTP on the host port (`http://localhost:4010/` for production or
+`http://localhost:4011/` for dev). The public sites use HTTPS through the reverse proxy.
+
+The Compose file's build context for `paras-server` is the repo root (`..`), not `app/`, so it can install
 the `src/parasect/` checkout you actually have on disk (whatever branch/commit that is) into the
 image, rather than pulling `parasect` from GitHub's default branch.
 
